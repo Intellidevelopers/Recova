@@ -4,6 +4,16 @@ The Windows x86-64 build was exercised with public Ethereum PBKDF2 and go-ethere
 
 The local optimized benchmark computed 100 BIP39 seeds and BIP84 receiving addresses in 1.293 seconds (12.93 ms per address). It includes mnemonic processing and seed derivation on each iteration. System load affects the measurement.
 
-A local version-range comparison against RustSec advisory database revision 7cd1422 covered 190 locked packages. It found RUSTSEC-2026-0620 for curve25519-dalek 4.1.3, RUSTSEC-2026-0002 and RUSTSEC-2026-0253 for lru 0.12.5, and RUSTSEC-2024-0436 for paste 1.0.15. The curve advisory concerns the AVX-512 backend, which requires nightly for this version. The lru findings concern panic safety and paste is unmaintained. Dependency remediation and a full cargo-audit run remain release gates. Installing the auditor locally encountered registry DNS failures.
+## Dependency audit
 
-The local validation used Cargo offline mode. Network-namespace isolation and macOS/Linux execution are configured in CI and require a hosted run. The current settings menu persists the report format. Worker count and KDF memory are per-command limits. The dashboard uses static ASCII and supports disabling color. Verification includes synthetic parser mutation checks and a stdin fuzzing entry point. An extended coverage-guided fuzzing campaign remains outstanding.
+The patched lockfile uses curve25519-dalek 5.1.0 and lru 0.18.5. Upgrading Ratatui removed paste. These changes resolve RUSTSEC-2026-0620, RUSTSEC-2026-0002, RUSTSEC-2026-0253 and RUSTSEC-2024-0436.
+
+On Windows, cargo-audit 0.23.0 refreshed the RustSec database and crates.io index, loaded 1,645 advisories at database revision 7cd1422, and scanned 202 dependencies. The audit exited successfully with warnings treated as errors. Repeat this check against the current database before each release.
+
+## Cross-platform and offline verification
+
+The release workflow runs formatting, Clippy, workspace tests and release builds with a locked dependency graph on Windows, Linux and macOS. After fetching dependencies, Cargo operates in offline mode. The Linux job additionally runs the tests, executable self-test and public keystore inspection inside a network namespace without external connectivity. The workflow stores platform archives and SHA-256 checksums as build artifacts.
+
+[Verification run for the dependency changes](https://github.com/Intellidevelopers/Recova/actions/runs/49408415632)
+
+The settings menu persists the report format. Worker count and KDF memory are per-command limits. The dashboard uses static ASCII and supports disabling color. Verification includes synthetic parser mutation checks and a stdin fuzzing entry point. An extended coverage-guided fuzzing campaign remains outstanding.
