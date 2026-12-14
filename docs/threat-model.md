@@ -1,0 +1,2 @@
+# Threat model
+RECOVA processes owner-supplied wallet material locally. Treat files, paths and KDF parameters as hostile. Bound reads and work before allocating, use authenticated keystore unlocking, and expose only public results. Use hidden terminal input and avoid logging arguments or parser diagnostics. Work in a directory controlled by the wallet owner. Memory cleanup cannot protect against malware, swap, crash dumps, terminal recording or copies held by cryptographic dependencies.

@@ -1,0 +1,16 @@
+[package]
+name = "recova-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+[lints]
+workspace = true
+
+[dependencies]
+recova-chains = { path = "../chains" }
+recova-mnemonic = { path = "../mnemonic" }
+recova-wallet = { path = "../wallet" }
+recova-security = { path = "../security" }
+recova-jobs = { path = "../jobs" }
+recova-report = { path = "../report" }

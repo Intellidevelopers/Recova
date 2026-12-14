@@ -1,0 +1,12 @@
+[package]
+name = "recova-mnemonic"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+[lints]
+workspace = true
+
+[dependencies]
+bip39 = { version = "2", features = ["all-languages","zeroize"] }
+recova-security = { path = "../security" }

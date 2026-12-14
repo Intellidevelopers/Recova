@@ -1,0 +1,16 @@
+[package]
+name = "recova-chains"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+[lints]
+workspace = true
+
+[dependencies]
+bitcoin = "0.32"
+recova-crypto = { path = "../crypto" }
+recova-security = { path = "../security" }
+ed25519-dalek = "2"
+bs58 = { version="0.5", features=["check"] }
+hex = "0.4"

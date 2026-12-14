@@ -1,0 +1,15 @@
+[package]
+name = "recova-tui"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+[lints]
+workspace = true
+
+[dependencies]
+ratatui = { version = "0.29", default-features = false, features = ["crossterm"] }
+crossterm = "0.28"
+dialoguer = "0.12"
+console = "0.16"
+recova-security = { path = "../security" }
