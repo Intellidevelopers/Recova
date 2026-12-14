@@ -3,12 +3,16 @@ const PB: &[u8] = include_bytes!("../../../fixtures/pbkdf2.json");
 const SC: &[u8] = include_bytes!("../../../fixtures/scrypt.json");
 #[test]
 fn ethereum_vectors() {
-    for data in [PB, SC] {
+    for (data, password, address) in [
+        (
+            PB,
+            "testpassword",
+            "0x008aeeda4d805471df9b2a5b0f38a0c3bcba786b",
+        ),
+        (SC, "", "0x45dea0fb0bba44f4fcf290bba71fd57d7117cbb8"),
+    ] {
         assert!(inspect(data).is_ok());
-        assert_eq!(
-            unlock(data, "testpassword").unwrap().to_lowercase(),
-            "0x008aeeda4d805471df9b2a5b0f38a0c3bcba786b"
-        );
+        assert_eq!(unlock(data, password).unwrap().to_lowercase(), address);
     }
 }
 #[test]

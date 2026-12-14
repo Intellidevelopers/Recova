@@ -4,6 +4,17 @@ static STOP: AtomicBool = AtomicBool::new(false);
 pub fn cancel() {
     STOP.store(true, Ordering::Relaxed)
 }
+pub fn begin() {
+    STOP.store(false, Ordering::Relaxed)
+}
+#[test]
+fn cooperative_stop() {
+    begin();
+    cancel();
+    assert!(matches!(check(), Err(Error::Cancel)));
+    begin();
+    assert!(check().is_ok())
+}
 pub fn check() -> Result<()> {
     if STOP.load(Ordering::Relaxed) {
         Err(Error::Cancel)

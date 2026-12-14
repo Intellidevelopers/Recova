@@ -18,6 +18,16 @@ jobs:
       - run: cargo clippy --workspace --all-targets --all-features --locked --offline -- -D warnings
       - run: cargo test --workspace --all-features --locked --offline
       - run: cargo build --workspace --release --offline --locked
+      - if: runner.os == 'Linux'
+        name: Test and exercise the release executable without networking
+        run: |
+          sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups \
+            env HOME="$HOME" PATH="$PATH" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" \
+            bash -ec '
+              cargo test --workspace --all-features --locked --offline
+              ./target/release/recova doctor --format json
+              ./target/release/recova wallet inspect fixtures/pbkdf2.json --format json
+            '
       - shell: pwsh
         run: |
           $binary = if ($IsWindows) { 'target/release/recova.exe' } else { 'target/release/recova' }
@@ -39,5 +49,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: cargo install cargo-audit --locked
-      - run: cargo audit
+      - run: cargo install cargo-audit --version 0.23.0 --locked
+      - run: cargo audit --deny warnings

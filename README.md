@@ -1,11 +1,12 @@
 # RECOVA
 
 ```text
- ____  _____ ____ _____     ___
-|  _ \| ____/ ___/ _ \ \   / / \
-| |_) |  _|| |  | | | \ \ / / _ \
-|  _ <| |__| |__| |_| |\ V / ___ \
-|_| \_\_____\____\___/  \_/_/   \_\
+██████╗ ███████╗ ██████╗ ██████╗ ██╗   ██╗ █████╗ 
+██╔══██╗██╔════╝██╔════╝██╔═══██╗██║   ██║██╔══██╗
+██████╔╝█████╗  ██║     ██║   ██║██║   ██║███████║
+██╔══██╗██╔══╝  ██║     ██║   ██║╚██╗ ██╔╝██╔══██║
+██║  ██║███████╗╚██████╗╚██████╔╝ ╚████╔╝ ██║  ██║
+╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═════╝   ╚═══╝  ╚═╝  ╚═╝
 ```
 
 An offline Rust terminal toolkit for checking wallet material you own. Start with a recovery phrase, a backup file, or a public address you already know. RECOVA can check a phrase checksum, identify a matching derivation path, inspect a backup, or authenticate a supported encrypted keystore. It cannot determine live balances or transaction history.

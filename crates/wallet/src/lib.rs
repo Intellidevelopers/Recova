@@ -108,8 +108,20 @@ pub fn inspect(data: &[u8]) -> Result<&'static str> {
 }
 mod dump;
 pub fn unlock(data: &[u8], password: &str) -> Result<String> {
+    unlock_limited(data, password, 512)
+}
+pub fn unlock_limited(data: &[u8], password: &str, memory_mib: u32) -> Result<String> {
+    if data.len() > 2 * 1024 * 1024 || !(1..=512).contains(&memory_mib) {
+        return Err(Error::Limit);
+    }
     let v = json(data)?;
     let mut s = store(&v)?;
+    if let Work::Scrypt(params) = &s.work {
+        let blocks = (1u64 << params.log_n()) + u64::from(params.p()) + 2;
+        if 128 * blocks * u64::from(params.r()) > u64::from(memory_mib) * 1024 * 1024 {
+            return Err(Error::Limit);
+        }
+    }
     let mut dk = Zeroizing::new([0u8; 32]);
     match s.work {
         Work::Pbk(c) => {

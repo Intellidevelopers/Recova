@@ -1,9 +1,38 @@
 use std::{
-    fs::{self, File},
+    fs::{self, OpenOptions},
     io::{self, IsTerminal, Read},
     path::Path,
 };
-pub use zeroize::Zeroizing;
+/// Clears the owned buffer on drop and redacts it in diagnostic formatting.
+pub struct Zeroizing<T: zeroize::Zeroize>(zeroize::Zeroizing<T>);
+impl<T: zeroize::Zeroize> Zeroizing<T> {
+    pub fn new(value: T) -> Self {
+        Self(zeroize::Zeroizing::new(value))
+    }
+}
+impl<T: zeroize::Zeroize> std::ops::Deref for Zeroizing<T> {
+    type Target = T;
+    fn deref(&self) -> &T {
+        &self.0
+    }
+}
+impl<T: zeroize::Zeroize> std::ops::DerefMut for Zeroizing<T> {
+    fn deref_mut(&mut self) -> &mut T {
+        &mut self.0
+    }
+}
+impl<T: zeroize::Zeroize> std::fmt::Debug for Zeroizing<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("[redacted]")
+    }
+}
+#[test]
+fn redaction() {
+    assert_eq!(
+        format!("{:?}", Zeroizing::new(String::from("fixture-secret"))),
+        "[redacted]"
+    )
+}
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
     #[error("Invalid input. Check the selected network, format and values.")]
@@ -56,7 +85,27 @@ pub fn read_file(path: &Path) -> Result<Zeroizing<Vec<u8>>> {
     if m.len() > MAX {
         return Err(Error::Limit);
     }
-    let f = File::open(path).map_err(|_| Error::Io)?;
+    let mut options = OpenOptions::new();
+    options.read(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x00200000;
+        options.custom_flags(FILE_FLAG_OPEN_REPARSE_POINT);
+    }
+    let f = options.open(path).map_err(|_| Error::Io)?;
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        if f.metadata().map_err(|_| Error::Io)?.file_attributes() & 0x400 != 0 {
+            return Err(Error::Invalid);
+        }
+    }
     if !f.metadata().map_err(|_| Error::Io)?.is_file() {
         return Err(Error::Invalid);
     }

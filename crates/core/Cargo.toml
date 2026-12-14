@@ -14,3 +14,6 @@ recova-wallet = { path = "../wallet" }
 recova-security = { path = "../security" }
 recova-jobs = { path = "../jobs" }
 recova-report = { path = "../report" }
+[[bench]]
+name = "derive"
+harness = false

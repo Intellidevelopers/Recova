@@ -43,15 +43,19 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum Cmd {
+    /// Choose a recovery operation based on the material you have.
     Recover,
+    /// Check the words and checksum of a recovery phrase.
     Mnemonic {
         #[command(subcommand)]
         action: Mnemonic,
     },
+    /// Inspect or authenticate a local wallet backup.
     Wallet {
         #[command(subcommand)]
         action: Wallet,
     },
+    /// Derive one public address from a phrase and optional passphrase.
     Derive {
         network: String,
         #[arg(long, default_value_t = 0)]
@@ -61,26 +65,30 @@ enum Cmd {
         #[arg(long)]
         passphrase: bool,
     },
+    /// Check address syntax or compare a known address with a phrase.
     Address {
         #[command(subcommand)]
         action: Address,
     },
+    /// List supported network identifiers.
     Chains,
+    /// List supported wallet standards.
     Standards,
+    /// Run a local cryptographic reference check.
     Doctor,
+    /// Read, set or reset display preferences.
     Config {
         #[command(subcommand)]
         action: Option<Config>,
     },
-    Completions {
-        shell: clap_complete::Shell,
-    },
+    /// Generate a shell completion script.
+    Completions { shell: clap_complete::Shell },
 }
 #[derive(Subcommand)]
 enum Config {
     Set {
         #[arg(value_enum)]
-        format: Format,
+        default_format: Format,
     },
     Reset,
 }
@@ -90,8 +98,14 @@ enum Mnemonic {
 }
 #[derive(Subcommand)]
 enum Wallet {
-    Inspect { file: PathBuf },
-    Unlock { file: PathBuf },
+    Inspect {
+        file: PathBuf,
+    },
+    Unlock {
+        file: PathBuf,
+        #[arg(long, default_value_t=512,value_parser=clap::value_parser!(u32).range(1..=512))]
+        memory_mib: u32,
+    },
 }
 #[derive(Subcommand)]
 enum Address {
@@ -104,6 +118,8 @@ enum Address {
         address: String,
         #[arg(long, default_value_t = 20)]
         count: u32,
+        #[arg(long, default_value_t=1,value_parser=clap::value_parser!(u32).range(1..=8))]
+        workers: u32,
         #[arg(long)]
         passphrase: bool,
     },
@@ -156,7 +172,7 @@ fn menu() -> Result<Cmd> {
             let i = ui::choose("Default report format", &["Table", "JSON", "CSV", "Text"])?;
             Ok(Cmd::Config {
                 action: Some(Config::Set {
-                    format: [Format::Table, Format::Json, Format::Csv, Format::Text][i],
+                    default_format: [Format::Table, Format::Json, Format::Csv, Format::Text][i],
                 }),
             })
         }
@@ -171,7 +187,10 @@ fn backup(unlock: bool) -> Result<Cmd> {
     let file = ui::input("Local backup path")?.into();
     Ok(Cmd::Wallet {
         action: if unlock {
-            Wallet::Unlock { file }
+            Wallet::Unlock {
+                file,
+                memory_mib: 512,
+            }
         } else {
             Wallet::Inspect { file }
         },
@@ -186,6 +205,7 @@ fn verification() -> Result<Cmd> {
             network,
             address,
             count: 20,
+            workers: 1,
             passphrase,
         },
     })
@@ -216,7 +236,9 @@ fn run(c: Cmd, interactive: bool) -> Result<core::Report> {
         Cmd::Mnemonic { .. } => core::mnemonic(&read("Recovery phrase: ")?),
         Cmd::Wallet { action } => match action {
             Wallet::Inspect { file } => core::inspect(&file),
-            Wallet::Unlock { file } => core::unlock(&file, &read("Keystore password: ")?),
+            Wallet::Unlock { file, memory_mib } => {
+                core::unlock(&file, &read("Keystore password: ")?, memory_mib)
+            }
         },
         Cmd::Derive {
             network,
@@ -236,13 +258,15 @@ fn run(c: Cmd, interactive: bool) -> Result<core::Report> {
                 network,
                 address,
                 count,
+                workers,
                 passphrase,
-            } => core::verify(
+            } => core::verify_with_workers(
                 &network,
                 &read("Recovery phrase: ")?,
                 &pass(passphrase)?,
                 &address,
                 count,
+                workers,
             ),
         },
         Cmd::Chains => Ok(core::row("networks", core::NETWORKS.join(", "))),
@@ -254,7 +278,7 @@ fn run(c: Cmd, interactive: bool) -> Result<core::Report> {
         Cmd::Config { action } => {
             if let Some(a) = action {
                 set(match a {
-                    Config::Set { format } => format,
+                    Config::Set { default_format } => default_format,
                     Config::Reset => Format::Table,
                 })?
             }
@@ -291,7 +315,11 @@ fn app(c: Cli) -> Result<()> {
             }
         };
         let t = Instant::now();
-        match run(op, interactive) {
+        core::begin();
+        match run(op, interactive).and_then(|r| {
+            core::check()?;
+            Ok(r)
+        }) {
             Ok(mut r) if !r.is_empty() => {
                 r.insert("elapsed_ms".into(), t.elapsed().as_millis().to_string());
                 core::render(&mut io::stdout(), &r, format.name()).map_err(|_| Error::Io)?
