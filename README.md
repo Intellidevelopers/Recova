@@ -18,12 +18,12 @@ An offline Rust terminal toolkit for checking wallet material you own. Start wit
 Install the bundled executable globally with Node.js 18 or later on Windows x64, Linux x64 (glibc), or Apple Silicon macOS:
 
 ```sh
-npm install --global recova@1.0.0
+npm install --global @jtech12/recova@1.0.0
 recova doctor
 recova
 ```
 
-Standalone downloads and SHA-256 checksums are available on the [v1.0.0 release page](https://github.com/Intellidevelopers/Recova/releases/tag/v1.0.0). See the [command guide](https://github.com/Intellidevelopers/Recova/blob/v1.0.0/docs/user-guide.md) for a first walkthrough.
+Standalone downloads and SHA-256 checksums are available on the [v1.0.0 release page](https://github.com/Intellidevelopers/Recova/releases/tag/v1.0.0). See the [command guide](https://github.com/Intellidevelopers/Recova/releases/download/v1.0.0/user-guide.md) for a first walkthrough.
 
 From this source directory with stable Rust and a native C toolchain installed:
 
