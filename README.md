@@ -18,7 +18,7 @@ An offline Rust terminal toolkit for checking wallet material you own. Start wit
 Install the bundled executable globally with Node.js 18 or later on Windows x64, Linux x64 (glibc), or Apple Silicon macOS:
 
 ```sh
-npm install --global @jtech12/recova@1.0.0
+npm install --global @intellidevelopers/recova@1.0.0
 recova doctor
 recova
 ```

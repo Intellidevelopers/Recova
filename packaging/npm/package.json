@@ -1,5 +1,5 @@
 {
-  "name": "@jtech12/recova",
+  "name": "@intellidevelopers/recova",
   "version": "1.0.0",
   "description": "Offline Rust wallet recovery and verification CLI",
   "license": "MIT",

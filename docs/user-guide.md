@@ -2,7 +2,7 @@
 
 ## Install and check your copy
 
-Run `npm install --global @jtech12/recova@1.0.0` on Windows x64, Linux x64 with glibc, or Apple Silicon macOS. The npm package includes the native binaries. After installation, commands run offline. You can also extract a standalone archive and run its executable directly (`./recova` on Linux or macOS, `.\recova.exe` on Windows).
+Run `npm install --global @intellidevelopers/recova@1.0.0` on Windows x64, Linux x64 with glibc, or Apple Silicon macOS. The npm package includes the native binaries. After installation, commands run offline. You can also extract a standalone archive and run its executable directly (`./recova` on Linux or macOS, `.\recova.exe` on Windows).
 
 ```sh
 recova --version
