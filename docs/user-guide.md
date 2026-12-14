@@ -1,5 +1,46 @@
 # Using RECOVA
 
+## Install and check your copy
+
+Run `npm install --global recova@1.0.0` on Windows x64, Linux x64 with glibc, or Apple Silicon macOS. The npm package includes the native binaries. After installation, commands run offline. You can also extract a standalone archive and run its executable directly (`./recova` on Linux or macOS, `.\recova.exe` on Windows).
+
+```sh
+recova --version
+recova doctor
+recova
+```
+
+The first command should print version 1.0.0. The second runs a cryptographic self-test. The last opens the keyboard menu. Use the arrow keys to navigate, Enter to select, and Esc to leave the dashboard. Run `recova recover` to start directly with guided recovery.
+
+## Check a phrase and locate a receiving address
+
+On a trusted terminal, run the following commands with your own material. Enter the phrase only when RECOVA opens its hidden prompt. Supply the exact BIP39 passphrase with the optional hidden prompt if your original wallet used one.
+
+```sh
+recova mnemonic validate
+recova derive bitcoin --purpose 84 --index 0
+recova chains
+recova address verify bitcoin YOUR_KNOWN_RECEIVING_ADDRESS --count 20
+```
+
+Replace the last command's address with one recorded independently from your wallet. Add `--passphrase` to both derivation and verification when applicable. A match reports the path. A mismatch means the selected paths and indices were exhausted. To check only the syntax of a public Ethereum address, try this public example:
+
+```sh
+recova address validate ethereum 0x9858EfFD232B4033E47d90003D41EC34EcaEda94
+```
+
+## Inspect a backup and save a report
+
+```sh
+recova wallet inspect "my-keystore.json"
+recova wallet unlock "my-keystore.json"
+recova wallet inspect "my-keystore.json" --format json > inspection.json
+```
+
+Replace the example filename with your backup path. Inspection reads its format. Unlock prompts for the password of a supported Ethereum Web3 v3 keystore and reports authentication and a redacted address. Use a separate output filename for the report.
+
+## Command reference
+
 Start with `recova doctor` to exercise the English BIP39 and EVM derivation vector. `recova recover` asks what material is available. A valid checksum means the phrase satisfies the wordlist and checksum rules. To identify a wallet, compare its derived public address with an independently known address.
 
 | Command | Purpose |

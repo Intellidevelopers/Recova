@@ -1,0 +1,14 @@
+{
+  "name": "recova",
+  "version": "1.0.0",
+  "description": "Offline Rust wallet recovery and verification CLI",
+  "license": "MIT",
+  "author": "Adeagbo Josiah",
+  "repository": {"type":"git","url":"git+https://github.com/Intellidevelopers/Recova.git"},
+  "homepage": "https://github.com/Intellidevelopers/Recova#readme",
+  "bin": {"recova":"bin/recova.cjs"},
+  "engines": {"node":">=18"},
+  "os": ["linux", "darwin", "win32"],
+  "cpu": ["x64", "arm64"],
+  "publishConfig": {"access":"public"}
+}
